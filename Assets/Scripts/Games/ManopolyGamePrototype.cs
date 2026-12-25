@@ -114,17 +114,17 @@ namespace HalaManopoly
         {
             float boardY = 164;
             float boardH = Mathf.Min(h * 0.43f, 330);
-            float tileW = (w - 42) / 4f;
-            float tileH = boardH / 4f;
+            float tileW = (w - 42) / 5f;
+            float tileH = boardH / 5f;
             Label(new Rect(15, boardY - 28, w - 30, 24), "لوحة اللعب", 17, Gold, TextAnchor.MiddleCenter, true);
 
             for (int i = 0; i < Tiles.Length; i++)
             {
                 int row, col;
-                if (i < 4) { row = 0; col = i; }
-                else if (i < 8) { row = i - 3; col = 3; }
-                else if (i < 12) { row = 3; col = 11 - i; }
-                else { row = 15 - i; col = 0; }
+                if (i < 5) { row = 0; col = i; }
+                else if (i < 8) { row = i - 4; col = 4; }
+                else if (i < 13) { row = 4; col = 12 - i; }
+                else { row = 16 - i; col = 0; }
 
                 float x = 15 + col * tileW;
                 float y = boardY + row * tileH;
@@ -141,9 +141,9 @@ namespace HalaManopoly
             }
 
             GUI.color = new Color(0.09f, 0.085f, 0.08f);
-            GUI.DrawTexture(new Rect(15 + tileW + 3, boardY + tileH + 3, tileW * 2 - 6, tileH * 2 - 6), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(15 + tileW + 3, boardY + tileH + 3, tileW * 3 - 6, tileH * 3 - 6), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            Label(new Rect(15 + tileW + 8, boardY + tileH + 16, tileW * 2 - 16, tileH - 20),
+            Label(new Rect(15 + tileW + 8, boardY + tileH + 16, tileW * 3 - 16, tileH * 2 - 20),
                 "الدور: " + players[currentPlayer].Name + "\n" + (hasRolled ? "نتيجة النرد: " + lastRoll : "ارمِ النرد"), 15, Gold, TextAnchor.MiddleCenter, true);
         }
 
