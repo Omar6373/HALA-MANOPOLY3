@@ -171,7 +171,11 @@ namespace HalaManopoly
             else if (gameOver && Button(new Rect(22, y, w - 44, 52), "لعبة جديدة")) Restart();
 
             if (Button(new Rect(22, h - 62, w - 44, 42), "العودة إلى الواجهة"))
+            {
+                var lobby = FindObjectOfType<HalaLobbyBootstrap>();
+                if (lobby != null) lobby.ShowLobby();
                 Destroy(gameObject);
+            }
         }
 
         private void Roll()
