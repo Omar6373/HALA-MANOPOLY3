@@ -1,4 +1,4 @@
-# Unity generated folders
+# Unity legacy project outputs
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
@@ -9,24 +9,20 @@
 [Mm]emoryCaptures/
 [Rr]ecordings/
 
-# IDE
-.vs/
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
 .idea/
-.vscode/
-*.csproj
-*.sln
-*.suo
-*.user
-*.userprefs
-*.pidb
-*.booproj
-*.svclog
 
-# OS
+# IDE / OS
+.vs/
+.vscode/
 .DS_Store
 Thumbs.db
 
-# Build outputs and secrets
+# Signing secrets and release artifacts
 *.apk
 *.aab
 *.keystore
