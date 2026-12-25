@@ -175,6 +175,8 @@ namespace HalaManopoly.Rooms
             service.JoinRoom(new HalaRoomActionRequest { RoomId = room.RoomId }, result =>
             {
                 status.text = result == null ? "تعذر الاتصال." : result.UserMessage;
+                if (result != null && result.Success)
+                    HalaRoomInteriorScreen.Open(transform.parent, room.RoomId);
             });
         }
 
