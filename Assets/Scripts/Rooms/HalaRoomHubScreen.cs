@@ -71,9 +71,12 @@ namespace HalaManopoly.Rooms
             category = MakeDropdown(panel.transform, new[] { "كل التصنيفات", "دردشة عامة", "ألعاب", "تعارف", "مسابقات", "سوالف", "ترفيه" });
             Place(category.GetComponent<RectTransform>(), 0.04f, 0.71f, 0.48f, 0.765f);
             category.onValueChanged.AddListener(v => categoryFilter = v == 0 ? (HalaRoomCategory?)null : (HalaRoomCategory)(v - 1));
+            language = MakeDropdown(panel.transform, new[] { "كل اللغات", "العربية", "English", "کوردی" });
+            Place(language.GetComponent<RectTransform>(), 0.04f, 0.645f, 0.48f, 0.70f);
+            language.onValueChanged.AddListener(v => languageFilter = v == 0 ? (HalaRoomLanguage?)null : (HalaRoomLanguage)(v - 1));
 
             content = MakePanel("RoomResults", panel.transform, new Color32(24, 23, 22, 255));
-            Place(content, 0.04f, 0.18f, 0.96f, 0.69f);
+            Place(content, 0.04f, 0.18f, 0.96f, 0.625f);
 
             status = MakeText(panel.transform, "", 18, HalaDesignTokens.WarmWhite);
             Place(status.rectTransform, 0.04f, 0.115f, 0.96f, 0.17f);
