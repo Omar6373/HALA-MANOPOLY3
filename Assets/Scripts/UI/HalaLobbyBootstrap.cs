@@ -16,6 +16,8 @@ namespace HalaManopoly
         private Text statusText;
         private HalaCurvedGameCarousel carousel;
         private Text sectionTitle;
+        private HalaAccountScreen accountScreen;
+        private HalaAccountProfile activeGuest;
         private readonly Color panel = HalaDesignTokens.SmokyBlack;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -71,8 +73,18 @@ namespace HalaManopoly
             CreateActionButton(top, "جواهر", 0.375f, 0.500f, () => ShowStatus("رصيد الجواهر سيظهر بعد ربط الحساب."));
             CreateActionButton(top, "+🪙", 0.500f, 0.625f, () => ShowStatus("شراء الذهب غير متاح قبل ربط بوابة الدفع."));
             CreateActionButton(top, "ذهب", 0.625f, 0.750f, () => ShowStatus("رصيد الذهب سيظهر بعد ربط الحساب."));
-            CreateActionButton(top, "الحساب", 0.750f, 0.875f, () => HalaAccountScreen.Open(canvasRoot.transform));
+            CreateActionButton(top, "الحساب", 0.750f, 0.875f, OpenAccountScreen);
             CreateActionButton(top, "المستوى", 0.875f, 1.000f, () => ShowStatus("مستوى اللاعب سيظهر بعد ربط الحساب."));
+        }
+
+        private void OpenAccountScreen()
+        {
+            accountScreen = HalaAccountScreen.Open(canvasRoot.transform);
+            accountScreen.OnGuestEntered = profile =>
+            {
+                activeGuest = profile;
+                ShowStatus("دخلت كضيف — " + profile.PlayerId + " — جلسة مؤقتة");
+            };
         }
 
         private void BuildGamesView(Transform parent)
