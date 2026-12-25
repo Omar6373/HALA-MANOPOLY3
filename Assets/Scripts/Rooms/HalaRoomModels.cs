@@ -2,8 +2,8 @@ using System;
 
 namespace HalaManopoly.Rooms
 {
-    public enum HalaRoomTab { Discover, Popular, Suggested, MyRoom, Agents }
-    public enum HalaRoomCategory { GeneralChat, Games, Dating, Competitions, ChitChat, Entertainment }
+    public enum HalaRoomTab { Discover, Trending, Suggested, MyRoom, Agents }
+    public enum HalaRoomCategory { GeneralChat, Games, MeetingPeople, Competitions, Conversations, Entertainment }
     public enum HalaRoomLanguage { Arabic, English, SoraniKurdish }
     public enum HalaRoomVisibility { Public, Private }
     public enum HalaRoomMembershipState { NotMember, Member, Owner, CoOwner, Moderator, Banned }
@@ -120,9 +120,9 @@ namespace HalaManopoly.Rooms
             {
                 case HalaRoomCategory.GeneralChat: return "دردشة عامة";
                 case HalaRoomCategory.Games: return "ألعاب";
-                case HalaRoomCategory.Dating: return "تعارف";
+                case HalaRoomCategory.MeetingPeople: return "التعارف";
                 case HalaRoomCategory.Competitions: return "مسابقات";
-                case HalaRoomCategory.ChitChat: return "سوالف";
+                case HalaRoomCategory.Conversations: return "محادثات";
                 case HalaRoomCategory.Entertainment: return "ترفيه";
                 default: return "غير محدد";
             }
