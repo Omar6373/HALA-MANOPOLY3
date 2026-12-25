@@ -25,3 +25,17 @@ Product: HALA MANOPOLY — ASHURIAN STUDIO
 3. Verify each game's allowed player counts against the master specification.
 4. Verify no prohibited game or brand color is introduced into the shared design system.
 5. Implement the curved game carousel and real navigation views on top of these shared definitions.
+
+
+## Phase 2 progress — lobby interaction shell
+- Added `HalaCurvedGameCarousel.cs`: touch drag, selected-card focus, side-card treatment, and upward-open arc positioning.
+- Replaced the previous static four-row game list with the carousel in `HalaLobbyBootstrap.cs`.
+- Added the approved eight-item top-bar order and four bottom-navigation destinations.
+- The Manopoly selection opens the existing local experimental prototype; the other game selections are explicitly identified as not implemented.
+- Rooms, Friends, and Events currently show a transparent not-yet-implemented state. No fake room/player/event data is displayed.
+- Profile, settings, store, and currency actions explain that their account/backend integrations are not connected yet.
+
+### Verification status
+- GitHub read-back confirms the four affected C# files exist on `main`.
+- Basic source integrity check: opening and closing brace counts match in each file.
+- This is not a substitute for Unity compilation, UI interaction testing, or an Android device build. Those remain pending in Unity Editor / Unity Build Automation.
