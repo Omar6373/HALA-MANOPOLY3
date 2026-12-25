@@ -2,8 +2,8 @@ using System;
 
 namespace HalaManopoly.Rooms
 {
-    public enum HalaRoomTab { Discover, Trending, Suggested, MyRoom, Agents }
-    public enum HalaRoomCategory { GeneralChat, Games, MeetingPeople, Competitions, Conversations, Entertainment }
+    public enum HalaRoomTab { Discover = 0, Trending = 1, Popular = Trending, Suggested = 2, MyRoom = 3, Agents = 4 }
+    public enum HalaRoomCategory { GeneralChat = 0, Games = 1, MeetingPeople = 2, Dating = MeetingPeople, Competitions = 3, Conversations = 4, ChitChat = Conversations, Entertainment = 5 }
     public enum HalaRoomLanguage { Arabic, English, SoraniKurdish }
     public enum HalaRoomVisibility { Public, Private }
     public enum HalaRoomMembershipState { NotMember, Member, Owner, CoOwner, Moderator, Banned }
