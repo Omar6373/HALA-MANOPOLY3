@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using HalaManopoly.Foundation;
 using HalaManopoly.Accounts;
+using HalaManopoly.Social;
 using HalaManopoly.UI;
 
 namespace HalaManopoly
@@ -74,7 +75,7 @@ namespace HalaManopoly
             CreateActionButton(top, "جواهر", 0.375f, 0.500f, () => ShowStatus("رصيد الجواهر سيظهر بعد ربط الحساب."));
             CreateActionButton(top, "+🪙", 0.500f, 0.625f, () => ShowStatus("شراء الذهب غير متاح قبل ربط بوابة الدفع."));
             CreateActionButton(top, "ذهب", 0.625f, 0.750f, () => ShowStatus("رصيد الذهب سيظهر بعد ربط الحساب."));
-            CreateActionButton(top, "الحساب", 0.750f, 0.875f, OpenAccountScreen);
+            CreateActionButton(top, "الملف", 0.750f, 0.875f, OpenProfileOrAccount);
             CreateActionButton(top, "المستوى", 0.875f, 1.000f, () => ShowStatus("مستوى اللاعب سيظهر بعد ربط الحساب."));
         }
 
@@ -86,6 +87,17 @@ namespace HalaManopoly
                 activeGuest = profile;
                 ShowStatus("دخلت كضيف — " + profile.PlayerId + " — جلسة مؤقتة");
             };
+        }
+
+        private void OpenProfileOrAccount()
+        {
+            if (activeGuest != null) OpenSocialHub(false);
+            else OpenAccountScreen();
+        }
+
+        private void OpenSocialHub(bool friendsTab)
+        {
+            HalaSocialHubScreen.Open(canvasRoot.transform, activeGuest, friendsTab);
         }
 
         private void BuildGamesView(Transform parent)
@@ -126,7 +138,7 @@ namespace HalaManopoly
             for (int i = 0; i < labels.Length; i++)
             {
                 int index = i;
-                CreateActionButton(bottom, labels[i], i * 0.25f, (i + 1) * 0.25f, () => OpenSection(index));
+                CreateActionButton(bottom, labels[i], i * 0.25f, (i + 1) * 0.25f, () => { if (index == 2) OpenSocialHub(true); else OpenSection(index); });
             }
         }
 
