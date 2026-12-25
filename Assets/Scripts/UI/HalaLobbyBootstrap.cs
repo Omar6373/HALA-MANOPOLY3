@@ -91,6 +91,7 @@ namespace HalaManopoly
             areaImage.color = new Color(0, 0, 0, 0);
             carousel = carouselArea.gameObject.AddComponent<HalaCurvedGameCarousel>();
             carousel.OnGameSelected = OnGameSelected;
+            carousel.OnGameConfirmed = OnGameConfirmed;
             carousel.Build(carouselArea);
 
             Button choose = CreateActionButton(gamesView, "متابعة اللعبة المختارة", 0.18f, 0.82f, () =>
@@ -127,10 +128,24 @@ namespace HalaManopoly
             ShowStatus("اللعبة المختارة: " + game.ArabicName + " — " + game.EnglishName);
         }
 
+        private void OnGameConfirmed(HalaGameDefinition game)
+        {
+            if (game == null) return;
+            if (game.Id == HalaGameId.Manopoly)
+            {
+                if (canvasRoot != null) canvasRoot.SetActive(false);
+                ManopolyGamePrototype.Open();
+                return;
+            }
+            ShowStatus("تم اختيار " + game.ArabicName + ". واجهة هذه اللعبة ومحرك قواعدها لم يُنفذا بعد.");
+        }
+
         private void OpenSection(int index)
         {
             if (index == 0)
             {
+                Transform old = canvasRoot.transform.Find("SectionPlaceholder");
+                if (old != null) Destroy(old.gameObject);
                 gamesView.gameObject.SetActive(true);
                 sectionTitle.text = "اختر لعبتك";
                 ShowStatus("قسم الألعاب");
