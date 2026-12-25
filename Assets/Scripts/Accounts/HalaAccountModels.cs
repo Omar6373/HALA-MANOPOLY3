@@ -6,6 +6,7 @@ namespace HalaManopoly.Accounts
     public enum HalaAuthenticationState
     {
         SignedOut,
+        Guest,
         SigningIn,
         Registering,
         SignedIn,
@@ -16,6 +17,7 @@ namespace HalaManopoly.Accounts
     [Serializable]
     public sealed class HalaAccountProfile
     {
+        public bool IsGuest;
         public string PlayerId;
         public string DisplayName;
         public string Email;
