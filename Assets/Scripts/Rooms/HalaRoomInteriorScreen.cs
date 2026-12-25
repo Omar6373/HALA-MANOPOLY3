@@ -14,6 +14,7 @@ namespace HalaManopoly.Rooms
         private Text status;
         private HalaRoomDetail detail;
         private string roomId;
+        private bool seatLockMode;
         private readonly IHalaRoomService service = new HalaRoomServiceUnavailable();
 
         public static HalaRoomInteriorScreen Open(Transform parent, string id)
@@ -46,6 +47,7 @@ namespace HalaManopoly.Rooms
             Place(roomTitle.rectTransform, 0.05f, 0.91f, 0.95f, 0.98f);
 
             MakeButton(root.transform, "الأعضاء", 0.72f, 0.96f, 0.84f, 0.90f, LoadMembers);
+            MakeButton(root.transform, "قفل المقاعد", 0.30f, 0.42f, 0.84f, 0.90f, ToggleSeatLockMode);
             MakeButton(root.transform, "تحديث", 0.42f, 0.68f, 0.84f, 0.90f, Load);
             MakeButton(root.transform, "مغادرة الغرفة", 0.04f, 0.30f, 0.84f, 0.90f, LeaveRoom);
 
@@ -141,7 +143,25 @@ namespace HalaManopoly.Rooms
                 service.SetMicrophoneSeatLock(new HalaRoomSeatActionRequest { RoomId = roomId, SeatIndex = seat.SeatIndex, Lock = false }, OnAction);
                 return;
             }
+            if (seatLockMode)
+            {
+                if (detail.MyPermissions == null || !detail.MyPermissions.CanLockSeats)
+                { status.text = "لا تملك صلاحية قفل المقاعد."; return; }
+                service.SetMicrophoneSeatLock(new HalaRoomSeatActionRequest { RoomId = roomId, SeatIndex = seat.SeatIndex, Lock = true }, OnAction);
+                return;
+            }
             service.TakeMicrophoneSeat(new HalaRoomSeatActionRequest { RoomId = roomId, SeatIndex = seat.SeatIndex }, OnAction);
+        }
+
+        private void ToggleSeatLockMode()
+        {
+            if (detail == null || detail.MyPermissions == null || !detail.MyPermissions.CanLockSeats)
+            {
+                status.text = "لا تملك صلاحية إدارة قفل المقاعد.";
+                return;
+            }
+            seatLockMode = !seatLockMode;
+            status.text = seatLockMode ? "وضع قفل المقاعد مفعّل؛ اختر مقعداً فارغاً." : "تم إيقاف وضع قفل المقاعد.";
         }
 
         private void LoadMembers()
