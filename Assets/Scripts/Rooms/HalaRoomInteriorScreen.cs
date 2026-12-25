@@ -182,13 +182,47 @@ namespace HalaManopoly.Rooms
         {
             if (member == null || detail == null || detail.MyPermissions == null) { status.text = "بيانات الصلاحيات غير متاحة."; return; }
             if (!CanManage(member)) { status.text = member.DisplayName + " — " + RoleLabel(member.Role); return; }
+            ShowModerationMenu(member);
+        }
+
+        private void ShowModerationMenu(HalaRoomMember member)
+        {
+            Clear(memberLayer);
+            memberLayer.gameObject.SetActive(true);
+            Text heading = MakeText(memberLayer, "إدارة العضو: " + member.DisplayName, 22, HalaDesignTokens.MetallicGold);
+            Place(heading.rectTransform, 0.05f, 0.78f, 0.95f, 0.95f);
+            float y = 0.62f;
             if (detail.MyPermissions.CanMute)
-                SendModeration(member, HalaRoomModerationAction.Mute, 0);
-            else if (detail.MyPermissions.CanKick)
-                SendModeration(member, HalaRoomModerationAction.Kick, 0);
-            else if (detail.MyPermissions.CanBan)
-                SendModeration(member, HalaRoomModerationAction.TemporaryBan, 7200);
-            else status.text = "لا توجد صلاحية لتنفيذ إجراء على هذا العضو.";
+            {
+                MakeButton(memberLayer, "كتم", 0.18f, 0.82f, y, y + 0.09f, () => SendModeration(member, HalaRoomModerationAction.Mute, 0));
+                y -= 0.12f;
+            }
+            if (detail.MyPermissions.CanKick)
+            {
+                MakeButton(memberLayer, "طرد من الغرفة", 0.18f, 0.82f, y, y + 0.09f, () => SendModeration(member, HalaRoomModerationAction.Kick, 0));
+                y -= 0.12f;
+            }
+            if (detail.MyPermissions.CanBan)
+            {
+                int duration = detail.MyPermissions.IsRoomOwner ? 0 : 7200;
+                HalaRoomModerationAction action = detail.MyPermissions.IsRoomOwner ?
+                    HalaRoomModerationAction.PermanentBan : HalaRoomModerationAction.TemporaryBan;
+                MakeButton(memberLayer, detail.MyPermissions.IsRoomOwner ? "حظر دائم" : "حظر لمدة ساعتين",
+                    0.18f, 0.82f, y, y + 0.09f, () => SendModeration(member, action, duration));
+                y -= 0.12f;
+            }
+            if (detail.MyPermissions.CanManageRoles && member.Role == HalaRoomRole.Member)
+            {
+                MakeButton(memberLayer, "تعيين مشرف", 0.18f, 0.82f, y, y + 0.09f,
+                    () => SendModeration(member, HalaRoomModerationAction.AssignModerator, 0));
+                y -= 0.12f;
+            }
+            if (detail.MyPermissions.CanManageRoles && member.Role == HalaRoomRole.Moderator)
+            {
+                MakeButton(memberLayer, "إزالة صلاحية المشرف", 0.18f, 0.82f, y, y + 0.09f,
+                    () => SendModeration(member, HalaRoomModerationAction.RemoveModerator, 0));
+            }
+            MakeButton(memberLayer, "إغلاق", 0.28f, 0.72f, 0.04f, 0.13f, () => RenderMembers());
         }
 
         private void SendModeration(HalaRoomMember member, HalaRoomModerationAction action, int duration)
