@@ -5,6 +5,8 @@ namespace HalaManopoly.Social
     /// <summary>All social data and friendship mutations must be authorized by the backend.</summary>
     public interface IHalaSocialService
     {
+        void GetMyProfile(Action<HalaSocialResult> completed);
+        void UpdateMyProfile(HalaProfileUpdateRequest request, Action<HalaSocialResult> completed);
         void SearchPlayers(HalaPlayerSearchRequest request, Action<HalaSocialResult> completed);
         void GetFriends(Action<HalaSocialResult> completed);
         void GetIncomingRequests(Action<HalaSocialResult> completed);
@@ -34,6 +36,8 @@ namespace HalaManopoly.Social
             if (callback != null) callback(Unavailable());
         }
 
+        public void GetMyProfile(Action<HalaSocialResult> completed) { Complete(completed); }
+        public void UpdateMyProfile(HalaProfileUpdateRequest request, Action<HalaSocialResult> completed) { Complete(completed); }
         public void SearchPlayers(HalaPlayerSearchRequest request, Action<HalaSocialResult> completed) { Complete(completed); }
         public void GetFriends(Action<HalaSocialResult> completed) { Complete(completed); }
         public void GetIncomingRequests(Action<HalaSocialResult> completed) { Complete(completed); }
