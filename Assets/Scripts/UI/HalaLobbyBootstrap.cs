@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using HalaManopoly.Foundation;
+using HalaManopoly.Accounts;
 using HalaManopoly.UI;
 
 namespace HalaManopoly
