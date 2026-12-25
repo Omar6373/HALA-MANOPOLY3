@@ -19,6 +19,7 @@ namespace HalaManopoly
         private static readonly Color WarmWhite = new Color32(242, 235, 222, 255);
 
         private Text statusText;
+        private GameObject lobbyCanvas;
         private readonly List<Button> navButtons = new List<Button>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -46,6 +47,7 @@ namespace HalaManopoly
         private void BuildUI()
         {
             var canvasObject = new GameObject("HALA Lobby Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            lobbyCanvas = canvasObject;
             canvasObject.transform.SetParent(transform, false);
             var canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -94,7 +96,15 @@ namespace HalaManopoly
             SetRect(card, 0.08f, y, 0.92f, y + 0.115f);
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card.GetComponent<Image>();
-            button.onClick.AddListener(() => ShowStatus("قسم " + arabic + " قيد التجهيز — سيتم تفعيل اللعب في المرحلة التالية."));
+            button.onClick.AddListener(() =>
+            {
+                if (english == "MANOPOLY")
+                {
+                    if (lobbyCanvas != null) lobbyCanvas.SetActive(false);
+                    ManopolyGamePrototype.Open();
+                }
+                else ShowStatus("قسم " + arabic + " قيد التطوير وسيضاف في تحديث لاحق.");
+            });
             var label = AddText(card, arabic + "   •   " + english, 34, WarmWhite, TextAnchor.MiddleCenter, FontStyle.Bold);
             Stretch(label.rectTransform);
         }
@@ -114,6 +124,11 @@ namespace HalaManopoly
             var button = go.GetComponent<Button>();
             button.onClick.AddListener(() => ShowStatus("تم اختيار: " + label));
             navButtons.Add(button);
+        }
+
+        public void ShowLobby()
+        {
+            if (lobbyCanvas != null) lobbyCanvas.SetActive(true);
         }
 
         private void ShowStatus(string message)
