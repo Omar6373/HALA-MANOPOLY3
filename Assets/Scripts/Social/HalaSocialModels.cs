@@ -46,6 +46,14 @@ namespace HalaManopoly.Social
     }
 
     [Serializable]
+    public sealed class HalaProfileUpdateRequest
+    {
+        public string DisplayName;
+        public string AvatarUri;
+        public string FrameId;
+    }
+
+    [Serializable]
     public sealed class HalaPlayerSearchRequest
     {
         public string Query;
