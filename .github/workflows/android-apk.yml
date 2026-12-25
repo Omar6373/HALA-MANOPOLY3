@@ -1,0 +1,37 @@
+name: HALA Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/android-apk.yml"
+
+jobs:
+  build-android:
+    name: Build Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: 6000.7.0f1
+          targetPlatform: Android
+          buildMethod: HalaManopoly.EditorBuild.HalaAndroidBuild.Build
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HALA-MANOPOLY-Android-ARM64
+          path: Builds/Android/HALA-MANOPOLY.apk
+          if-no-files-found: error
+          retention-days: 7
