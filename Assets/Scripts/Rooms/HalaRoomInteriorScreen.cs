@@ -97,10 +97,12 @@ namespace HalaManopoly.Rooms
             {
                 HalaRoomSeat seat = detail.Seats[i];
                 if (seat == null) continue;
-                bool left = i < 5;
-                int row = left ? i : i - 5;
-                float yTop = 0.94f - row * 0.185f;
-                float yBottom = yTop - 0.15f;
+                int perSide = (seatCount + 1) / 2;
+                bool left = i < perSide;
+                int row = left ? i : i - perSide;
+                float rowStep = perSide > 1 ? 0.90f / perSide : 0.90f;
+                float yTop = 0.97f - row * rowStep;
+                float yBottom = yTop - Mathf.Min(0.15f, rowStep * 0.82f);
                 float x0 = left ? 0.02f : 0.72f;
                 float x1 = left ? 0.28f : 0.98f;
                 string label = seat.State == HalaRoomSeatState.Locked ? "🔒 مقعد مقفل" :
@@ -124,6 +126,11 @@ namespace HalaManopoly.Rooms
             if (seat == null || detail == null) return;
             if (seat.State == HalaRoomSeatState.Occupied && seat.Occupant != null)
             {
+                if (seat.Occupant.IsCurrentPlayer)
+                {
+                    service.LeaveMicrophoneSeat(new HalaRoomSeatActionRequest { RoomId = roomId, SeatIndex = seat.SeatIndex }, OnAction);
+                    return;
+                }
                 ShowMemberActions(seat.Occupant);
                 return;
             }
@@ -221,6 +228,18 @@ namespace HalaManopoly.Rooms
             {
                 MakeButton(memberLayer, "إزالة صلاحية المشرف", 0.18f, 0.82f, y, y + 0.09f,
                     () => SendModeration(member, HalaRoomModerationAction.RemoveModerator, 0));
+                y -= 0.12f;
+            }
+            if (detail.MyPermissions.IsRoomOwner && member.Role == HalaRoomRole.Member)
+            {
+                MakeButton(memberLayer, "تعيين مساعد مالك", 0.18f, 0.82f, y, y + 0.09f,
+                    () => SendModeration(member, HalaRoomModerationAction.AssignCoOwner, 0));
+                y -= 0.12f;
+            }
+            if (detail.MyPermissions.IsRoomOwner && member.Role == HalaRoomRole.CoOwner)
+            {
+                MakeButton(memberLayer, "إزالة مساعد المالك", 0.18f, 0.82f, y, y + 0.09f,
+                    () => SendModeration(member, HalaRoomModerationAction.RemoveCoOwner, 0));
             }
             MakeButton(memberLayer, "إغلاق", 0.28f, 0.72f, 0.04f, 0.13f, () => RenderMembers());
         }
