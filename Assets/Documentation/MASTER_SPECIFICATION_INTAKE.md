@@ -39,10 +39,10 @@ Single page with Friends, Requests, Search tabs; search by player name or ID.
 Friend presence distinguishes online, in voice room, playing, and offline. Show watch actions only for Manopoly, Chess, and Table; never for Domino. Presence is server-driven.
 
 ## Voice-room discovery and ownership
-Tabs: Discover, Popular, Suggested, My Room, Agents. Search by room name, room ID, owner ID; category filters and friends-in-room filter.
+Tabs: Discover, Trending, Suggested, My Room, Agents. Search by room name, room ID, owner ID; category filters and friends-in-room filter.
 Each player may create one free room only. Room ID equals owner player ID and remains stable. No room deletion, ownership transfer, temporary closure, or room rating.
 My Room ordering: owner's room, up to two favorites, then rooms the player joined.
-Room creation fields: name, image, background, public/private and optional password, category, language, description, rules, tags. Categories: General Chat, Games, Dating, Competitions, Chit-chat, Entertainment. Languages: Arabic, English, Sorani Kurdish. Tags max 500 chars; rules max 1,000 chars. First-time entrants must accept room rules.
+Room creation fields: name, image, background, public/private and optional password, category, language, description, rules, tags. Categories: General Chat, Games, Meeting People, Competitions, Conversations, Entertainment. Languages: Arabic, English, Sorani Kurdish. Tags max 500 chars; rules max 1,000 chars. First-time entrants must accept room rules.
 Owner-defined blocked words; hidden rooms are excluded from discovery/search and can be unhidden from a management list.
 
 ## Room capacity and microphones
