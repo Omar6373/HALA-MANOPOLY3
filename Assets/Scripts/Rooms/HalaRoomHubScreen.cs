@@ -55,7 +55,7 @@ namespace HalaManopoly.Rooms
             Text title = MakeText(panel.transform, "الغرف الصوتية", 34, HalaDesignTokens.MetallicGold);
             Place(title.rectTransform, 0.04f, 0.91f, 0.96f, 0.98f);
 
-            string[] tabs = { "اكتشف", "الشائعة", "مقترحة", "غرفتي", "الوكلاء" };
+            string[] tabs = { "اكتشف", "الرائجة", "مقترحة", "غرفتي", "الوكلاء" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
@@ -68,7 +68,7 @@ namespace HalaManopoly.Rooms
 
             friendsOnly = MakeToggle(panel.transform, "أصدقائي داخل الغرفة فقط");
             Place(friendsOnly.GetComponent<RectTransform>(), 0.52f, 0.71f, 0.96f, 0.76f);
-            category = MakeDropdown(panel.transform, new[] { "كل التصنيفات", "دردشة عامة", "ألعاب", "تعارف", "مسابقات", "سوالف", "ترفيه" });
+            category = MakeDropdown(panel.transform, new[] { "كل التصنيفات", "دردشة عامة", "ألعاب", "التعارف", "مسابقات", "محادثات", "ترفيه" });
             Place(category.GetComponent<RectTransform>(), 0.04f, 0.71f, 0.48f, 0.765f);
             category.onValueChanged.AddListener(v => categoryFilter = v == 0 ? (HalaRoomCategory?)null : (HalaRoomCategory)(v - 1));
             language = MakeDropdown(panel.transform, new[] { "كل اللغات", "العربية", "English", "کوردی" });
@@ -192,7 +192,7 @@ namespace HalaManopoly.Rooms
             roomDescription = AddFormInput("وصف الغرفة", 0.52f, 0.62f);
             roomRules = AddFormInput("قوانين الغرفة — حد 1000 حرف", 0.40f, 0.50f);
             roomTags = AddFormInput("الوسوم — حد 500 حرف", 0.28f, 0.38f);
-            category = MakeDropdown(content, new[] { "دردشة عامة", "ألعاب", "تعارف", "مسابقات", "سوالف", "ترفيه" });
+            category = MakeDropdown(content, new[] { "دردشة عامة", "ألعاب", "التعارف", "مسابقات", "محادثات", "ترفيه" });
             Place(category.GetComponent<RectTransform>(), 0.52f, 0.17f, 0.96f, 0.25f);
             language = MakeDropdown(content, new[] { "العربية", "English", "کوردی" });
             Place(language.GetComponent<RectTransform>(), 0.04f, 0.17f, 0.48f, 0.25f);
