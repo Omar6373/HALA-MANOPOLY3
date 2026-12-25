@@ -176,6 +176,11 @@ namespace HalaManopoly.Social
                     HalaPublicPlayer target = player;
                     MakeButton(contentRoot, "إضافة", 0.72f, 0.92f, top, top + 0.075f, () => SendRequest(target));
                 }
+                else if (player != null && player.Friendship == HalaFriendshipState.Friends && !IsGuest())
+                {
+                    HalaPublicPlayer target = player;
+                    MakeButton(contentRoot, "إزالة", 0.72f, 0.92f, top, top + 0.075f, () => RemoveFriend(target));
+                }
             }
             status.text = "البيانات المعروضة تأتي من نتيجة الخادم.";
         }
@@ -227,6 +232,16 @@ namespace HalaManopoly.Social
             social.AcceptFriendRequest(new HalaSocialActionRequest { RequestId = request.RequestId }, result => {
                 status.text = result == null ? "تعذر الاتصال." : result.UserMessage;
                 if (result != null && result.Success) Show(Tab.Requests);
+            });
+        }
+
+        private void RemoveFriend(HalaPublicPlayer player)
+        {
+            if (player == null || string.IsNullOrWhiteSpace(player.PlayerId)) return;
+            social.RemoveFriend(new HalaSocialActionRequest { TargetPlayerId = player.PlayerId }, result =>
+            {
+                status.text = result == null ? "تعذر الاتصال." : result.UserMessage;
+                if (result != null && result.Success) Show(Tab.Friends);
             });
         }
 
