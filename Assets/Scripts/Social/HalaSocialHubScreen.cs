@@ -195,6 +195,7 @@ namespace HalaManopoly.Social
                     top -= 0.065f;
                     HalaFriendRequest captured = req;
                     MakeButton(contentRoot, "قبول", 0.72f, 0.92f, top, top + 0.05f, () => Accept(captured));
+                    MakeButton(contentRoot, "رفض", 0.48f, 0.68f, top, top + 0.05f, () => Reject(captured));
                     top -= 0.065f;
                 }
             }
@@ -206,7 +207,9 @@ namespace HalaManopoly.Social
                 {
                     HalaFriendRequest req = outgoingRows[i];
                     AddContentText(Safe(req.Player == null ? "" : req.Player.DisplayName) + "  •  بانتظار الرد", 17, HalaDesignTokens.WarmWhite, top - 0.06f, top);
-                    top -= 0.07f;
+                    HalaFriendRequest captured = req;
+                    MakeButton(contentRoot, "إلغاء", 0.72f, 0.92f, top - 0.06f, top - 0.01f, () => CancelRequest(captured));
+                    top -= 0.08f;
                 }
             }
             status.text = "إدارة الطلبات تتم عبر الخادم.";
@@ -222,6 +225,26 @@ namespace HalaManopoly.Social
         {
             if (request == null) return;
             social.AcceptFriendRequest(new HalaSocialActionRequest { RequestId = request.RequestId }, result => {
+                status.text = result == null ? "تعذر الاتصال." : result.UserMessage;
+                if (result != null && result.Success) Show(Tab.Requests);
+            });
+        }
+
+        private void Reject(HalaFriendRequest request)
+        {
+            if (request == null) return;
+            social.RejectFriendRequest(new HalaSocialActionRequest { RequestId = request.RequestId }, result =>
+            {
+                status.text = result == null ? "تعذر الاتصال." : result.UserMessage;
+                if (result != null && result.Success) Show(Tab.Requests);
+            });
+        }
+
+        private void CancelRequest(HalaFriendRequest request)
+        {
+            if (request == null) return;
+            social.CancelFriendRequest(new HalaSocialActionRequest { RequestId = request.RequestId }, result =>
+            {
                 status.text = result == null ? "تعذر الاتصال." : result.UserMessage;
                 if (result != null && result.Success) Show(Tab.Requests);
             });
