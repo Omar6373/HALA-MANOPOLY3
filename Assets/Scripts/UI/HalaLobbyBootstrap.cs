@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using HalaManopoly.Foundation;
 using HalaManopoly.Accounts;
 using HalaManopoly.Social;
+using HalaManopoly.Rooms;
 using HalaManopoly.UI;
 
 namespace HalaManopoly
@@ -100,6 +101,11 @@ namespace HalaManopoly
             HalaSocialHubScreen.Open(canvasRoot.transform, activeGuest, friendsTab);
         }
 
+        private void OpenRoomHub()
+        {
+            HalaRoomHubScreen.Open(canvasRoot.transform, activeGuest);
+        }
+
         private void BuildGamesView(Transform parent)
         {
             gamesView = MakePanel("GamesView", parent, HalaDesignTokens.DeepCharcoal);
@@ -138,7 +144,7 @@ namespace HalaManopoly
             for (int i = 0; i < labels.Length; i++)
             {
                 int index = i;
-                CreateActionButton(bottom, labels[i], i * 0.25f, (i + 1) * 0.25f, () => { if (index == 2) OpenSocialHub(true); else OpenSection(index); });
+                CreateActionButton(bottom, labels[i], i * 0.25f, (i + 1) * 0.25f, () => { if (index == 1) OpenRoomHub(); else if (index == 2) OpenSocialHub(true); else OpenSection(index); });
             }
         }
 
