@@ -4,7 +4,7 @@ namespace HalaManopoly.Rooms
 {
     public enum HalaRoomRole { Member, Moderator, CoOwner, Owner }
     public enum HalaRoomSeatState { Empty, Occupied, Locked }
-    public enum HalaRoomModerationAction { Mute, Kick, TemporaryBan, PermanentBan, AssignModerator, RemoveModerator }
+    public enum HalaRoomModerationAction { Mute, Kick, TemporaryBan, PermanentBan, AssignModerator, RemoveModerator, AssignCoOwner, RemoveCoOwner }
 
     [Serializable]
     public sealed class HalaRoomMember
@@ -17,6 +17,7 @@ namespace HalaManopoly.Rooms
         public bool IsOnMicrophone;
         public bool IsSpeaking;
         public bool IsOnline;
+        public bool IsCurrentPlayer;
     }
 
     [Serializable]
