@@ -104,9 +104,17 @@ namespace HalaManopoly.Rooms
                 int row = left ? i : i - perSide;
                 float rowStep = perSide > 1 ? 0.90f / perSide : 0.90f;
                 float yTop = 0.97f - row * rowStep;
-                float yBottom = yTop - Mathf.Min(0.15f, rowStep * 0.82f);
-                float x0 = left ? 0.02f : 0.72f;
-                float x1 = left ? 0.28f : 0.98f;
+                float yBottom = yTop - Mathf.Min(0.13f, rowStep * 0.82f);
+
+                // Parenthesis-shaped seat arcs: the left arc bows left and the right arc mirrors it.
+                float arcPosition = perSide > 1 ? row / (float)(perSide - 1) : 0.5f;
+                float arcBulge = Mathf.Sin(arcPosition * Mathf.PI);
+                float seatWidth = perSide > 5 ? 0.20f : 0.24f;
+                float centerX = left
+                    ? Mathf.Lerp(0.22f, 0.12f, arcBulge)
+                    : Mathf.Lerp(0.78f, 0.88f, arcBulge);
+                float x0 = centerX - seatWidth * 0.5f;
+                float x1 = centerX + seatWidth * 0.5f;
                 string label = seat.State == HalaRoomSeatState.Locked ? "🔒 مقعد مقفل" :
                     seat.State == HalaRoomSeatState.Empty ? "＋ مقعد فارغ" :
                     seat.Occupant == null ? "مقعد مشغول" :
