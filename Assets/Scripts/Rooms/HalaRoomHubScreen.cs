@@ -267,16 +267,68 @@ namespace HalaManopoly.Rooms
             dropdown.options.Clear();
             foreach (string option in options) dropdown.options.Add(new Dropdown.OptionData(option));
             dropdown.targetGraphic = go.GetComponent<Image>();
+
+            GameObject template = new GameObject("Template", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            template.transform.SetParent(go.transform, false);
+            RectTransform templateRect = template.GetComponent<RectTransform>();
+            templateRect.anchorMin = new Vector2(0f, 0f);
+            templateRect.anchorMax = new Vector2(1f, 0f);
+            templateRect.pivot = new Vector2(0.5f, 1f);
+            templateRect.sizeDelta = new Vector2(0f, 180f);
+            template.GetComponent<Image>().color = new Color32(34, 31, 28, 255);
+
+            GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(template.transform, false);
+            RectTransform viewportRect = viewport.GetComponent<RectTransform>();
+            Stretch(viewportRect);
+            viewport.GetComponent<Image>().color = Color.white;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+
+            GameObject itemContent = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            itemContent.transform.SetParent(viewport.transform, false);
+            RectTransform itemRect = itemContent.GetComponent<RectTransform>();
+            itemRect.anchorMin = new Vector2(0f, 1f);
+            itemRect.anchorMax = new Vector2(1f, 1f);
+            itemRect.pivot = new Vector2(0.5f, 1f);
+            itemRect.sizeDelta = new Vector2(0f, 0f);
+            VerticalLayoutGroup layout = itemContent.GetComponent<VerticalLayoutGroup>();
+            layout.childControlHeight = true;
+            layout.childControlWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.childForceExpandWidth = true;
+            itemContent.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            GameObject item = new GameObject("Item", typeof(RectTransform), typeof(Toggle), typeof(Image), typeof(LayoutElement));
+            item.transform.SetParent(itemContent.transform, false);
+            item.GetComponent<LayoutElement>().preferredHeight = 42f;
+            item.GetComponent<Image>().color = new Color32(48, 42, 36, 255);
+            Toggle itemToggle = item.GetComponent<Toggle>();
+            itemToggle.targetGraphic = item.GetComponent<Image>();
+            Text itemLabel = MakeText(item.transform, "Option", 16, HalaDesignTokens.WarmWhite);
+            Stretch(itemLabel.rectTransform);
+            itemToggle.graphic = itemLabel;
+
+            ScrollRect scroll = template.GetComponent<ScrollRect>();
+            scroll.viewport = viewportRect;
+            scroll.content = itemRect;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            dropdown.template = templateRect;
+            dropdown.itemText = itemLabel;
+            template.SetActive(false);
             return dropdown;
         }
 
         private static Toggle MakeToggle(Transform parent, string label)
         {
-            GameObject go = new GameObject("Toggle", typeof(RectTransform), typeof(Toggle));
+            GameObject go = new GameObject("Toggle", typeof(RectTransform), typeof(Image), typeof(Toggle));
             go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = new Color32(54, 44, 35, 255);
             Toggle toggle = go.GetComponent<Toggle>();
+            toggle.targetGraphic = go.GetComponent<Image>();
             Text text = MakeText(go.transform, label, 15, HalaDesignTokens.WarmWhite);
             Stretch(text.rectTransform);
+            toggle.graphic = text;
             return toggle;
         }
 
