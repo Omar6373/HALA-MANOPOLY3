@@ -13,6 +13,7 @@ namespace HalaManopoly.UI
     public sealed class HalaCurvedGameCarousel : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IDragHandler
     {
         public Action<HalaGameDefinition> OnGameSelected;
+        public Action<HalaGameDefinition> OnGameConfirmed;
         private HalaGameDefinition[] games;
         private RectTransform[] cards;
         private Button[] buttons;
@@ -103,8 +104,8 @@ namespace HalaManopoly.UI
 
         public void ConfirmSelection()
         {
-            if (games != null && OnGameSelected != null)
-                OnGameSelected(games[selectedIndex]);
+            if (games != null && OnGameConfirmed != null)
+                OnGameConfirmed(games[selectedIndex]);
         }
 
         private void LayoutCards()
