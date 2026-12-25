@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using HalaManopoly.Foundation;
@@ -20,6 +21,8 @@ namespace HalaManopoly.Accounts
         private Text messageText;
         private Button primaryButton;
         private readonly IHalaAuthenticationService auth = new HalaAuthenticationUnavailable();
+        private readonly HalaAccountSession session = new HalaAccountSession();
+        public Action<HalaAccountProfile> OnGuestEntered;
 
         public static HalaAccountScreen Open(Transform parent)
         {
@@ -65,9 +68,10 @@ namespace HalaManopoly.Accounts
             Place(confirmInput.GetComponent<RectTransform>(), 0.10f, 0.33f, 0.90f, 0.42f);
 
             messageText = MakeText(root.transform, "الحسابات غير متصلة بخدمة خادم حتى الآن.", 20, HalaDesignTokens.WarmWhite);
-            Place(messageText.rectTransform, 0.08f, 0.22f, 0.92f, 0.31f);
+            Place(messageText.rectTransform, 0.08f, 0.275f, 0.92f, 0.325f);
 
             primaryButton = MakeButton(root.transform, "متابعة", 0.10f, 0.90f, 0.12f, 0.20f, Submit);
+            MakeButton(root.transform, "الدخول كضيف", 0.10f, 0.90f, 0.205f, 0.265f, EnterGuest);
             MakeButton(root.transform, "تسجيل الدخول", 0.08f, 0.38f, 0.035f, 0.095f, () => Show(ScreenMode.SignIn));
             MakeButton(root.transform, "إنشاء حساب", 0.39f, 0.69f, 0.035f, 0.095f, () => Show(ScreenMode.Register));
             MakeButton(root.transform, "استعادة كلمة المرور", 0.70f, 0.92f, 0.035f, 0.095f, () => Show(ScreenMode.Recovery));
@@ -86,6 +90,15 @@ namespace HalaManopoly.Accounts
                 next == ScreenMode.SignIn ? "تسجيل الدخول" :
                 next == ScreenMode.Register ? "إنشاء الحساب" : "إرسال رابط الاستعادة";
             messageText.text = "خدمة الحسابات غير متصلة. لن يتم إنشاء حساب وهمي أو تسجيل دخول محلي.";
+        }
+
+        private void EnterGuest()
+        {
+            session.EnterGuest();
+            HalaAccountProfile guest = session.Profile;
+            messageText.text = "دخلت كضيف. التقدم والرصيد غير محفوظين على خادم.";
+            root.SetActive(false);
+            if (OnGuestEntered != null) OnGuestEntered(guest);
         }
 
         private void Submit()
