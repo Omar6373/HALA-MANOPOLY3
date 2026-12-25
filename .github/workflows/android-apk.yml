@@ -1,37 +1,35 @@
-name: HALA Android APK
-
+name: HALA Native Android Debug APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ native-cpp-phase1 ]
     paths:
-      - "Assets/**"
-      - "Packages/**"
-      - "ProjectSettings/**"
+      - "app/**"
+      - "*.gradle"
+      - "gradle.properties"
       - ".github/workflows/android-apk.yml"
-
+permissions:
+  contents: read
 jobs:
-  build-android:
-    name: Build Android ARM64 APK
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Build with Unity
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          unityVersion: 6000.7.0f1
-          targetPlatform: Android
-          buildMethod: HalaManopoly.EditorBuild.HalaAndroidBuild.Build
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK and NDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: HALA-MANOPOLY-Android-ARM64
-          path: Builds/Android/HALA-MANOPOLY.apk
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hala-manopoly-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
