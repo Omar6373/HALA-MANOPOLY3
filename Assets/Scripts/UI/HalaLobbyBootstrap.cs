@@ -1,32 +1,28 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
-using System.Collections.Generic;
+using HalaManopoly.Foundation;
+using HalaManopoly.UI;
 
 namespace HalaManopoly
 {
     /// <summary>
-    /// Phase 1 playable shell: responsive Arabic-first lobby with working navigation feedback.
-    /// This is a front-end foundation; online services and board-game rules are not implemented here.
+    /// Runtime lobby shell. The carousel and navigation are interactive; connected services are not simulated.
     /// </summary>
     public sealed class HalaLobbyBootstrap : MonoBehaviour
     {
-        private static readonly Color Background = new Color32(13, 13, 14, 255);
-        private static readonly Color Panel = new Color32(27, 25, 23, 255);
-        private static readonly Color Orange = new Color32(190, 103, 48, 255);
-        private static readonly Color Gold = new Color32(210, 176, 112, 255);
-        private static readonly Color WarmWhite = new Color32(242, 235, 222, 255);
-
+        private GameObject canvasRoot;
+        private RectTransform gamesView;
         private Text statusText;
-        private GameObject lobbyCanvas;
-        private readonly List<Button> navButtons = new List<Button>();
+        private HalaCurvedGameCarousel carousel;
+        private Text sectionTitle;
+        private readonly Color panel = HalaDesignTokens.SmokyBlack;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateLobby()
         {
             if (FindObjectOfType<HalaLobbyBootstrap>() != null) return;
-            var root = new GameObject("HALA_MANOPOLY_RUNTIME");
+            GameObject root = new GameObject("HALA_MANOPOLY_RUNTIME");
             DontDestroyOnLoad(root);
             root.AddComponent<HalaLobbyBootstrap>();
         }
@@ -34,127 +30,180 @@ namespace HalaManopoly
         private void Start()
         {
             EnsureEventSystem();
-            BuildUI();
+            BuildLobby();
         }
 
         private static void EnsureEventSystem()
         {
             if (FindObjectOfType<EventSystem>() != null) return;
-            var es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            GameObject es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             DontDestroyOnLoad(es);
         }
 
-        private void BuildUI()
+        private void BuildLobby()
         {
-            var canvasObject = new GameObject("HALA Lobby Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            lobbyCanvas = canvasObject;
-            canvasObject.transform.SetParent(transform, false);
-            var canvas = canvasObject.GetComponent<Canvas>();
+            canvasRoot = new GameObject("HALA Lobby Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasRoot.transform.SetParent(transform, false);
+            Canvas canvas = canvasRoot.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasObject.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            canvasObject.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1080, 1920);
-            canvasObject.GetComponent<CanvasScaler>().matchWidthOrHeight = 0.5f;
+            CanvasScaler scaler = canvasRoot.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(HalaDesignTokens.ReferenceWidth, HalaDesignTokens.ReferenceHeight);
+            scaler.matchWidthOrHeight = 0.5f;
 
-            var bg = PanelRect("Background", canvasObject.transform, Background);
-            Stretch(bg);
+            RectTransform background = MakePanel("Background", canvasRoot.transform, HalaDesignTokens.DeepCharcoal);
+            Stretch(background);
 
-            var header = PanelRect("Header", bg, Panel);
-            SetRect(header, 0, 0.86f, 1, 1);
-            AddText(header, "HALA MANOPOLY", 42, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            var balances = PanelRect("Balances", bg, new Color32(20, 19, 18, 255));
-            SetRect(balances, 0.06f, 0.79f, 0.94f, 0.85f);
-            AddText(balances, "💎 0                         🪙 0", 30, WarmWhite, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            var welcome = PanelRect("Welcome", bg, Background);
-            SetRect(welcome, 0.06f, 0.70f, 0.94f, 0.77f);
-            AddText(welcome, "مرحباً بك في هلا مانوبولي", 38, WarmWhite, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            var gamesTitle = PanelRect("GamesTitle", bg, Background);
-            SetRect(gamesTitle, 0.06f, 0.62f, 0.94f, 0.69f);
-            AddText(gamesTitle, "اختر لعبتك", 34, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            CreateGameCard(bg, "مانوبولي", "MANOPOLY", 0.53f, Orange);
-            CreateGameCard(bg, "دومينو", "DOMINO", 0.40f, Panel);
-            CreateGameCard(bg, "شطرنج", "CHESS", 0.27f, Panel);
-            CreateGameCard(bg, "طاولي", "TABLE", 0.14f, Panel);
-
-            var footer = PanelRect("BottomNavigation", bg, Panel);
-            SetRect(footer, 0, 0, 1, 0.09f);
-            CreateNavButton(footer, "الألعاب", 0);
-            CreateNavButton(footer, "الغرف", 1);
-            CreateNavButton(footer, "الأصدقاء", 2);
-            CreateNavButton(footer, "الأحداث", 3);
-
-            statusText = AddText(bg, "الإصدار التجريبي — اختر لعبة للمتابعة", 23, Gold, TextAnchor.MiddleCenter, FontStyle.Normal);
-            SetRect(statusText.rectTransform, 0.04f, 0.095f, 0.96f, 0.13f);
+            BuildTopBar(background);
+            BuildGamesView(background);
+            BuildBottomNavigation(background);
+            BuildStatus(background);
         }
 
-        private void CreateGameCard(Transform parent, string arabic, string english, float y, Color accent)
+        private void BuildTopBar(Transform parent)
         {
-            var card = PanelRect(english + " Card", parent, accent);
-            SetRect(card, 0.08f, y, 0.92f, y + 0.115f);
-            var button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = card.GetComponent<Image>();
-            button.onClick.AddListener(() =>
+            RectTransform top = MakePanel("TopBar", parent, panel);
+            SetRect(top, 0.035f, 0.895f, 0.965f, 0.985f);
+
+            CreateActionButton(top, "الإعدادات", 0.00f, 0.18f, () => ShowStatus("الإعدادات ستُربط بصفحتها ضمن مرحلة الحساب والإعدادات."));
+            CreateActionButton(top, "المتجر", 0.18f, 0.34f, () => ShowStatus("المتجر سيعرض المنتجات والشراء بعد ربط خدمة الاقتصاد."));
+            CreateActionButton(top, "+ 💎", 0.34f, 0.49f, () => ShowStatus("شراء الجواهر غير متاح قبل ربط بوابة الدفع."));
+            CreateActionButton(top, "💎 0", 0.49f, 0.64f, () => ShowStatus("رصيد الجواهر: بيانات الحساب غير مربوطة بعد."));
+            CreateActionButton(top, "+ 🪙", 0.64f, 0.79f, () => ShowStatus("شراء الذهب غير متاح قبل ربط بوابة الدفع."));
+            CreateActionButton(top, "🪙 0", 0.79f, 1.00f, () => ShowStatus("رصيد الذهب: بيانات الحساب غير مربوطة بعد."));
+        }
+
+        private void BuildGamesView(Transform parent)
+        {
+            gamesView = MakePanel("GamesView", parent, HalaDesignTokens.DeepCharcoal);
+            SetRect(gamesView, 0.025f, 0.145f, 0.975f, 0.875f);
+
+            Text heading = CreateText(gamesView, "اختر لعبتك", 37, HalaDesignTokens.WarmWhite, TextAnchor.MiddleCenter, true);
+            SetRect(heading.rectTransform, 0.05f, 0.83f, 0.95f, 0.98f);
+
+            Text hint = CreateText(gamesView, "اسحب يميناً أو يساراً للتنقل بين الألعاب", 20,
+                HalaDesignTokens.SecondaryText, TextAnchor.MiddleCenter, false);
+            SetRect(hint.rectTransform, 0.04f, 0.74f, 0.96f, 0.84f);
+
+            RectTransform carouselArea = MakePanel("CurvedCarouselArea", gamesView, new Color(0, 0, 0, 0));
+            SetRect(carouselArea, 0.015f, 0.27f, 0.985f, 0.75f);
+            Image areaImage = carouselArea.GetComponent<Image>();
+            areaImage.color = new Color(0, 0, 0, 0);
+            carousel = carouselArea.gameObject.AddComponent<HalaCurvedGameCarousel>();
+            carousel.OnGameSelected = OnGameSelected;
+            carousel.Build(carouselArea);
+
+            Button choose = CreateActionButton(gamesView, "متابعة اللعبة المختارة", 0.18f, 0.82f, () =>
             {
-                if (english == "MANOPOLY")
-                {
-                    if (lobbyCanvas != null) lobbyCanvas.SetActive(false);
-                    ManopolyGamePrototype.Open();
-                }
-                else ShowStatus("قسم " + arabic + " قيد التطوير وسيضاف في تحديث لاحق.");
+                if (carousel != null) carousel.ConfirmSelection();
             });
-            var label = AddText(card, arabic + "   •   " + english, 34, WarmWhite, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Stretch(label.rectTransform);
+            SetRect(choose.GetComponent<RectTransform>(), 0.16f, 0.08f, 0.84f, 0.20f);
+
+            sectionTitle = heading;
         }
 
-        private void CreateNavButton(Transform parent, string label, int index)
+        private void BuildBottomNavigation(Transform parent)
         {
-            var go = new GameObject("Nav " + label, typeof(RectTransform), typeof(Image), typeof(Button));
+            RectTransform bottom = MakePanel("BottomNavigation", parent, panel);
+            SetRect(bottom, 0f, 0f, 1f, 0.105f);
+            string[] labels = { "الألعاب", "الغرف", "الأصدقاء", "الأحداث" };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                int index = i;
+                CreateActionButton(bottom, labels[i], i * 0.25f, (i + 1) * 0.25f, () => OpenSection(index));
+            }
+        }
+
+        private void BuildStatus(Transform parent)
+        {
+            statusText = CreateText(parent, "HALA MANOPOLY  •  ASHURIAN STUDIO", 18,
+                HalaDesignTokens.MetallicGold, TextAnchor.MiddleCenter, false);
+            SetRect(statusText.rectTransform, 0.04f, 0.108f, 0.96f, 0.14f);
+        }
+
+        private void OnGameSelected(HalaGameDefinition game)
+        {
+            if (game == null) return;
+            ShowStatus("اللعبة المختارة: " + game.ArabicName + " — " + game.EnglishName);
+        }
+
+        private void OpenSection(int index)
+        {
+            if (index == 0)
+            {
+                gamesView.gameObject.SetActive(true);
+                sectionTitle.text = "اختر لعبتك";
+                ShowStatus("قسم الألعاب");
+                return;
+            }
+
+            gamesView.gameObject.SetActive(false);
+            string[] names = { "الألعاب", "الغرف", "الأصدقاء", "الأحداث" };
+            ShowStatus("قسم " + names[index] + " — سيتم بناء وظائفه وربطه بالخدمات في مرحلته، دون عرض بيانات وهمية.");
+            if (sectionTitle != null) sectionTitle.text = names[index];
+            ShowSectionPlaceholder(names[index]);
+        }
+
+        private void ShowSectionPlaceholder(string title)
+        {
+            Transform old = canvasRoot.transform.Find("SectionPlaceholder");
+            if (old != null) Destroy(old.gameObject);
+            RectTransform view = MakePanel("SectionPlaceholder", canvasRoot.transform, HalaDesignTokens.DeepCharcoal);
+            SetRect(view, 0.05f, 0.18f, 0.95f, 0.86f);
+            Text heading = CreateText(view, title, 40, HalaDesignTokens.MetallicGold, TextAnchor.MiddleCenter, true);
+            SetRect(heading.rectTransform, 0.05f, 0.58f, 0.95f, 0.82f);
+            Text detail = CreateText(view, "هذه الصفحة لم تُنفذ بعد. لن نعرض غرفاً أو حسابات أو أحداثاً وهمية.", 25,
+                HalaDesignTokens.WarmWhite, TextAnchor.MiddleCenter, false);
+            SetRect(detail.rectTransform, 0.08f, 0.30f, 0.92f, 0.60f);
+            Button back = CreateActionButton(view, "العودة إلى الألعاب", 0.18f, 0.82f, () => OpenSection(0));
+            SetRect(back.GetComponent<RectTransform>(), 0.18f, 0.12f, 0.82f, 0.27f);
+        }
+
+        private Button CreateActionButton(Transform parent, string label, float xMin, float xMax, UnityEngine.Events.UnityAction action)
+        {
+            GameObject go = new GameObject("Action_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(index * 0.25f, 0);
-            rt.anchorMax = new Vector2((index + 1) * 0.25f, 1);
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = Panel;
-            var text = AddText(go.transform, label, 24, WarmWhite, TextAnchor.MiddleCenter, FontStyle.Bold);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            SetRect(rt, xMin, 0.08f, xMax, 0.92f);
+            Image image = go.GetComponent<Image>();
+            image.color = new Color32(48, 39, 32, 255);
+            Button button = go.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(action);
+            Text text = CreateText(go.transform, label, 19, HalaDesignTokens.WarmWhite, TextAnchor.MiddleCenter, true);
             Stretch(text.rectTransform);
-            var button = go.GetComponent<Button>();
-            button.onClick.AddListener(() => ShowStatus("تم اختيار: " + label));
-            navButtons.Add(button);
+            return button;
+        }
+
+        private void ShowStatus(string value)
+        {
+            if (statusText != null) statusText.text = value;
         }
 
         public void ShowLobby()
         {
-            if (lobbyCanvas != null) lobbyCanvas.SetActive(true);
+            if (canvasRoot != null) canvasRoot.SetActive(true);
         }
 
-        private void ShowStatus(string message)
+        private static RectTransform MakePanel(string name, Transform parent, Color color)
         {
-            if (statusText != null) statusText.text = message;
-        }
-
-        private static RectTransform PanelRect(string name, Transform parent, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
             go.GetComponent<Image>().color = color;
             return go.GetComponent<RectTransform>();
         }
 
-        private static Text AddText(Transform parent, string value, int size, Color color, TextAnchor anchor, FontStyle style)
+        private static Text CreateText(Transform parent, string value, int size, Color color, TextAnchor alignment, bool bold)
         {
-            var go = new GameObject("Text", typeof(RectTransform), typeof(Text));
+            GameObject go = new GameObject("Text_" + value, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(parent, false);
-            var text = go.GetComponent<Text>();
-            text.text = value;
+            Text text = go.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.text = value;
             text.fontSize = size;
             text.color = color;
-            text.alignment = anchor;
-            text.fontStyle = style;
+            text.alignment = alignment;
+            text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
