@@ -65,12 +65,14 @@ namespace HalaManopoly
             RectTransform top = MakePanel("TopBar", parent, panel);
             SetRect(top, 0.035f, 0.895f, 0.965f, 0.985f);
 
-            CreateActionButton(top, "الإعدادات", 0.00f, 0.18f, () => ShowStatus("الإعدادات ستُربط بصفحتها ضمن مرحلة الحساب والإعدادات."));
-            CreateActionButton(top, "المتجر", 0.18f, 0.34f, () => ShowStatus("المتجر سيعرض المنتجات والشراء بعد ربط خدمة الاقتصاد."));
-            CreateActionButton(top, "+ 💎", 0.34f, 0.49f, () => ShowStatus("شراء الجواهر غير متاح قبل ربط بوابة الدفع."));
-            CreateActionButton(top, "💎 0", 0.49f, 0.64f, () => ShowStatus("رصيد الجواهر: بيانات الحساب غير مربوطة بعد."));
-            CreateActionButton(top, "+ 🪙", 0.64f, 0.79f, () => ShowStatus("شراء الذهب غير متاح قبل ربط بوابة الدفع."));
-            CreateActionButton(top, "🪙 0", 0.79f, 1.00f, () => ShowStatus("رصيد الذهب: بيانات الحساب غير مربوطة بعد."));
+            CreateActionButton(top, "⚙", 0.000f, 0.125f, () => ShowStatus("الإعدادات ستُنفذ ضمن مرحلة الحساب والإعدادات."));
+            CreateActionButton(top, "المتجر", 0.125f, 0.250f, () => ShowStatus("المتجر ينتظر ربط خدمة الاقتصاد والشراء."));
+            CreateActionButton(top, "+💎", 0.250f, 0.375f, () => ShowStatus("شراء الجواهر غير متاح قبل ربط بوابة الدفع."));
+            CreateActionButton(top, "جواهر", 0.375f, 0.500f, () => ShowStatus("رصيد الجواهر سيظهر بعد ربط الحساب."));
+            CreateActionButton(top, "+🪙", 0.500f, 0.625f, () => ShowStatus("شراء الذهب غير متاح قبل ربط بوابة الدفع."));
+            CreateActionButton(top, "ذهب", 0.625f, 0.750f, () => ShowStatus("رصيد الذهب سيظهر بعد ربط الحساب."));
+            CreateActionButton(top, "الملف", 0.750f, 0.875f, () => ShowStatus("الملف الشخصي سيُنفذ ضمن مرحلة الحسابات."));
+            CreateActionButton(top, "المستوى", 0.875f, 1.000f, () => ShowStatus("مستوى اللاعب سيظهر بعد ربط الحساب."));
         }
 
         private void BuildGamesView(Transform parent)
